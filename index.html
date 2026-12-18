@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta Especial</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <audio id="letterMusic" src="count-on-me.mp3" preload="auto" loop></audio>
+
+    <a class="secret-cat-link" href="secreto.html" aria-label="Descubre un secreto" title="Hay un secreto para ti" hidden>
+        <img src="gato-secreto.png" alt="">
+    </a>
+
+    <!-- Carta animada -->
+    <div class="letter-container">
+        <div class="letter-image" id="letterContainer">
+            <div class="animated-mail">
+                <div class="back-fold"></div>
+                <div class="letter">
+                    <div class="letter-border"></div>
+                    <div class="letter-title"></div>
+                    <div class="letter-context"></div>
+                    <div class="letter-stamp">
+                        <div class="letter-stamp-inner"></div>
+                    </div>
+                </div>
+                <div class="top-fold"></div>
+                <div class="body"></div>
+                <div class="left-fold"></div>
+            </div>
+            <div class="shadow"></div>
+        </div>
+        <div class="instruction-text">
+        </div>
+    </div>
+
+    <!-- Modal de la carta abierta -->
+    <div id="letterModal" class="modal">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div class="letter-paper" id="letterPaper">
+                <div class="letter-header">
+                    <h1 id="letterTitle" tabindex="0">Carta Especial</h1>
+                    <div class="letter-date" id="letterDate">PARA MEJOR AMIGA GABBY</div>
+                </div>
+                <div class="letter-body" id="letterBody">
+                    <p class="greeting" id="greeting"></p>
+                    <p id="paragraph1"></p>
+                    <p id="paragraph2"></p>
+                    <p id="paragraph3"></p>
+                    <p id="paragraph4"></p>
+                    <p class="signature" id="signature1"></p>
+                    <p class="signature-name" id="signature2"></p>
+                    <div class="secret-unlock" id="secretUnlock" hidden>
+                        <button class="cat-clue" id="catClue" type="button" aria-label="Toca una vez la imagen para descubrir otra parte del código">
+                            <img src="imagen-pista-carta.png" alt="">
+                        </button>
+                        <form id="secretUnlockForm">
+                            <label for="secretCode">Código secreto</label>
+                            <div class="secret-code-controls">
+                                <input
+                                    id="secretCode"
+                                    name="secretCode"
+                                    type="text"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    value=""
+                                    maxlength="4"
+                                    pattern="[0-9]{4}"
+                                    required
+                                >
+                                <button type="submit">Descubrir</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje de amor final -->
+    <div id="loveMessage" class="love-message">
+        <p id="loveText"></p>
+    </div>
+
+    <script>
+        // Textos para el efecto typing
+        const letterTexts = {
+            greeting: "Para ti, Gabby:",
+            paragraph1: "Quiero que sepas que me alegra muchísimo tenerte en mi vida. Cada vez que pienso en tu sonrisa, en tu esencia y en esa manera tan auténtica de iluminar los momentos más simples, siento una gratitud inmensa por tenerte cerca.",
+            paragraph2: "Nunca dejes de ser esa personita tan bonita que eres: alguien con una forma única de pensar, de sentir y de hacer que quienes te rodean se sientan especiales. Eres valiosa de maneras que quizá ni tú alcanzas a imaginar.",
+            paragraph3: "Mereces cosas maravillosas: días llenos de calma, sueños que se vuelvan realidad, abrazos sinceros, risas que duren hasta tarde y personas que sepan cuidar tu corazón con la misma ternura con la que tú cuidas el de los demás.",
+            paragraph4: "Disfruta muchísimo tu día. Ríe sin miedo, celebra cada pequeño detalle y permítete ser muy feliz. Que este nuevo año de vida venga cargado de bendiciones, nuevas oportunidades, aventuras inolvidables y recuerdos tan hermosos que quieras guardar para siempre.",
+            signature1: "Con todo mi cariño,",
+            signature2: "Alguien que te aprecia muchísimo"
+        };
+
+        const loveMessageText = "Te kierooooo";
+        let firstCodePartFound = false;
+        let secondCodePartFound = false;
+
+        function revealFirstCodePart() {
+            if (firstCodePartFound) return;
+
+            firstCodePartFound = true;
+            updateSecretCode();
+        }
+
+        function revealSecondCodePart() {
+            if (secondCodePartFound) return;
+
+            secondCodePartFound = true;
+            document.getElementById('catClue').disabled = true;
+            updateSecretCode();
+        }
+
+        function updateSecretCode() {
+            const parts = [];
+            if (firstCodePartFound) parts.push('30');
+            if (secondCodePartFound) parts.push('30');
+            document.getElementById('secretCode').value = parts.join('');
+        }
+
+        // Función para efecto typing
+        function typeText(element, text, speed = 30) {
+            return new Promise((resolve) => {
+                element.textContent = '';
+                let i = 0;
+                const timer = setInterval(() => {
+                    if (i < text.length) {
+                        element.textContent += text.charAt(i);
+                        i++;
+                    } else {
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, speed);
+            });
+        }
+
+        // Función para mostrar la carta con typing
+        async function showLetterWithTyping() {
+            const modal = document.getElementById('letterModal');
+            const letterPaper = document.getElementById('letterPaper');
+            const secretUnlockForm = document.getElementById('secretUnlockForm');
+            secretUnlockForm.reset();
+            updateSecretCode();
+            document.getElementById('secretUnlock').hidden = true;
+            
+            // Mostrar modal con animación
+            modal.style.display = 'block';
+            modal.classList.add('modal-show');
+            
+            // Animación de entrada del papel
+            setTimeout(() => {
+                letterPaper.classList.add('letter-entrance');
+            }, 100);
+
+            // Esperar a que termine la animación de entrada
+            setTimeout(async () => {
+                // Typing secuencial de cada párrafo
+                await typeText(document.getElementById('greeting'), letterTexts.greeting, 40);
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                await typeText(document.getElementById('paragraph1'), letterTexts.paragraph1, 25);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                await typeText(document.getElementById('paragraph2'), letterTexts.paragraph2, 25);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                await typeText(document.getElementById('paragraph3'), letterTexts.paragraph3, 25);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                await typeText(document.getElementById('paragraph4'), letterTexts.paragraph4, 25);
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                await typeText(document.getElementById('signature1'), letterTexts.signature1, 35);
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                await typeText(document.getElementById('signature2'), letterTexts.signature2, 35);
+                document.getElementById('secretUnlock').hidden = false;
+            }, 800);
+        }
+
+        // Función para cerrar la carta
+        function closeLetter() {
+            const modal = document.getElementById('letterModal');
+            const letterPaper = document.getElementById('letterPaper');
+            const loveMessage = document.getElementById('loveMessage');
+            document.getElementById('letterMusic').pause();
+            
+            // Animación de salida
+            letterPaper.classList.add('letter-exit');
+            
+            setTimeout(() => {
+                modal.classList.remove('modal-show');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    letterPaper.classList.remove('letter-entrance', 'letter-exit');
+                    
+                    // Limpiar textos
+                    Object.keys(letterTexts).forEach(key => {
+                        const element = document.getElementById(key);
+                        if (element) element.textContent = '';
+                    });
+                    const secretUnlockForm = document.getElementById('secretUnlockForm');
+                    secretUnlockForm.reset();
+                    updateSecretCode();
+                    
+                    // Mostrar mensaje de amor
+                    loveMessage.classList.add('show');
+                    typeText(document.getElementById('loveText'), loveMessageText, 100);
+                    
+                    // Ocultar mensaje después de 4 segundos
+                    setTimeout(() => {
+                        loveMessage.classList.remove('show');
+                    }, 4000);
+                }, 300);
+            }, 500);
+        }
+
+        // Solo la carta abre el modal
+        document.getElementById('letterContainer').addEventListener('click', function() {
+            document.getElementById('letterMusic').play().catch(function(error) {
+                console.error('No se pudo iniciar la música de la carta:', error);
+            });
+            showLetterWithTyping();
+        });
+
+        // Cerrar modal
+        document.getElementById('closeModal').addEventListener('click', function() {
+            closeLetter();
+        });
+
+        // Cerrar modal haciendo clic en el overlay
+        document.getElementById('modalOverlay').addEventListener('click', function() {
+            closeLetter();
+        });
+
+        const letterTitle = document.getElementById('letterTitle');
+        letterTitle.addEventListener('dblclick', revealFirstCodePart);
+        letterTitle.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                revealFirstCodePart();
+            }
+        });
+
+        document.getElementById('catClue').addEventListener('click', revealSecondCodePart);
+
+        document.getElementById('secretUnlockForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const secretCode = document.getElementById('secretCode').value.trim();
+
+            if (!firstCodePartFound || !secondCodePartFound || secretCode !== '3030') return;
+
+            document.querySelector('.secret-cat-link').hidden = false;
+        });
+    </script>
+</body>
+</html>
